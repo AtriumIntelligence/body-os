@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Body OS</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://api.github.com; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#07191f">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Body OS">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#07191f;--card:#0e272f;--line:#1f424c;--ink:#f4ecdc;--dim:#9fb9bb;--sun:#ff8d63;--lake:#63d6c6;--sand:#f1cf94}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n{font-family:"Big Shoulders Display","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+h2{font-size:25px;font-weight:800}p{margin:0}
+button,input,select{font:inherit;color:inherit;border-radius:12px;min-height:44px}
+button{cursor:pointer;border:1px solid var(--line);background:#143540;padding:8px 14px}
+button.go{background:var(--sun);border-color:var(--sun);color:#24100a;font-weight:600}
+button:disabled{opacity:.5}
+input,select{width:100%;border:1px solid var(--line);background:#081f26;padding:8px 12px}
+label{font-size:14px;color:var(--dim);display:block}
+:focus-visible{outline:2px solid var(--lake);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.dim{color:var(--dim);font-size:14px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+nav{position:fixed;z-index:5;background:#0a2028;border:0 solid var(--line);display:flex}
+nav button{border:0;background:none;color:var(--dim);font-weight:500}
+nav button[aria-current=page]{color:var(--ink);background:#17404b}
+main{max-width:1180px;margin:auto;padding:14px 16px 110px;display:grid;gap:14px}
+@media(max-width:899px){nav{inset:auto 0 0;border-top-width:1px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));gap:4px}nav button{flex:1;padding:8px 4px}}
+@media(min-width:900px){nav{inset:0 auto 0 0;width:132px;flex-direction:column;padding:20px 10px;gap:6px;border-right-width:1px}nav button{text-align:left}body{padding-left:132px}main{padding-bottom:60px}}
+#scene{position:relative;border-radius:24px;overflow:hidden;height:300px;background:#0b2a35}
+#scene svg{position:absolute;inset:0;width:100%;height:100%}
+#sun,#glow,#boat{transition:transform 1s ease,opacity 1s ease}
+#over{position:absolute;inset:18px 20px auto;text-shadow:0 1px 10px #07191f}
+#hi{padding-right:104px}#pct{font-size:92px;font-weight:800}
+#days{position:absolute;right:12px;top:12px;display:flex;gap:4px;align-items:center}
+#days button{background:#07191fb8;padding:4px 12px}
+#say{display:flex;gap:8px}
+#ans{white-space:pre-wrap}
+</style>
+<style>#gate{max-width:520px;margin:8vh auto;padding:16px}#gate .card{display:grid;gap:14px}#sync{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;color:var(--dim)}#sync button{min-height:36px;padding:4px 12px}ol{margin:0;padding-left:20px}a{color:var(--lake)}</style>
+<div id="gate" hidden><div class="card"><h1 style="font-size:40px">Body OS</h1><p>Paste your GitHub key to open your log on this device.</p>
+<form id="gf" class="f"><label class="w">GitHub key<input id="g-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><button class="go w" id="g-go">Connect</button></form><p id="g-msg" role="status" class="dim">The key stays on this device and is sent only to GitHub.</p></div></div>
+<div id="app" hidden>
+<nav aria-label="Sections"><button data-t="today">Today</button><button data-t="train">Train</button><button data-t="trends">Trends</button><button data-t="setup">Targets</button></nav>
+<main>
+<section id="scene" aria-label="Today's progress">
+<svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0a2430"/><stop offset="1" stop-color="#24606a"/></linearGradient>
+<linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#5b3b57"/><stop offset=".65" stop-color="#e0765a"/><stop offset="1" stop-color="#f6c583"/></linearGradient>
+<linearGradient id="wat" x2="0" y2="1"><stop stop-color="#2d6d74"/><stop offset="1" stop-color="#07242c"/></linearGradient>
+<clipPath id="hz"><rect width="800" height="206"/></clipPath></defs>
+<rect width="800" height="300" fill="url(#sky)"/><rect id="glow" width="800" height="206" fill="url(#dawn)" opacity="0"/>
+<g clip-path="url(#hz)"><g id="sun"><circle cx="500" cy="206" r="78" fill="#ffb27a" opacity=".22"/><circle cx="500" cy="206" r="54" fill="#ffd9a0"/></g></g>
+<path d="M0 182C90 140 170 168 260 150S420 178 520 158 700 128 800 160V208H0Z" fill="#1c4b55"/>
+<path d="M0 196C120 172 200 192 330 186S560 196 640 180 760 176 800 184V208H0Z" fill="#10343d"/>
+<g id="pines" fill="#0a262e"></g>
+<rect y="206" width="800" height="94" fill="url(#wat)"/><g id="glint" fill="#ffd9a0"></g>
+<g id="boat"><path d="M-46 -7C-30 1 30 1 46 -7C40 9 28 12 0 12S-40 9 -46 -7Z" fill="#4f8a4b"/><path d="M-42 1C-24 6 24 6 42 1C36 10 26 12 0 12S-36 10 -42 1Z" fill="#2c5a36"/><path d="M-6 0C-8 -14 -4 -20 2 -20S11 -12 8 0Z" fill="#0a1d23"/><circle cx="3" cy="-26" r="6" fill="#0a1d23"/><path d="M-8 -20L22 16" stroke="#d9b27a" stroke-width="3"/></g>
+</svg>
+<div id="over"><p id="hi">Body OS</p><div class="n" id="pct">0%</div><p id="sub">of today's targets hit</p></div>
+<div id="days"><button id="prev" aria-label="Previous day">‹</button><button id="next" aria-label="Next day">›</button></div>
+</section>
+<div id="sync"><span id="s-txt" role="status"></span><button id="s-now">Sync now</button></div>
+<form id="say"><input id="line" autocomplete="off" aria-label="Quick log" placeholder="bench 135 3x8, weight 180, water 16"><button class="go" id="send">Send</button></form>
+<div id="ans" class="card" role="status" hidden></div>
+
+<style>
+.g{display:grid;gap:14px}@media(min-width:720px){.two{grid-template-columns:1fr 1fr}.wide{grid-template-columns:3fr 2fr}}
+.g>.card{display:grid;gap:12px;align-content:start}
+#mac{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}@media(min-width:720px){#mac{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#mac .n{font-size:40px;font-weight:800}.bar{height:9px;border-radius:9px;background:#081f26;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--lake);transition:width .5s}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{text-align:left}.chips button.on{background:var(--lake);border-color:var(--lake);color:#062522;font-weight:600}
+.item{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:4px 0}.item>span:first-child{flex:1}.item button{border:0;background:none;color:var(--dim);padding:0;width:44px}
+.f{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));align-items:end}.f .w{grid-column:1/-1}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--lake)}
+.big{font-size:44px;font-weight:800}
+</style>
+<div id="today" class="g view">
+<div class="card" id="mac"></div>
+<div class="g wide"><div class="card"><h2>Food</h2><p class="dim">Tap to log a planned meal</p><div class="chips" id="pre"></div><div id="foods"></div>
+<details><summary>Add something else</summary><form id="ff" class="f"><label class="w">Food<input id="f-name" required></label><label>Calories<input id="f-cal" type="number" inputmode="decimal" min="0" required></label><label>Protein g<input id="f-p" type="number" inputmode="decimal" min="0" step="any"></label><label>Carbs g<input id="f-c" type="number" inputmode="decimal" min="0" step="any"></label><label>Fat g<input id="f-f" type="number" inputmode="decimal" min="0" step="any"></label><label class="w row"><input id="f-save" type="checkbox" style="width:22px;min-height:22px"> Keep as a tap button</label><button class="go w">Add food</button></form></details></div>
+<div class="g"><div class="card"><h2>Supplements</h2><div class="chips" id="sup"></div></div>
+<div class="card"><div class="row sp"><h2>Water</h2><span class="n big" id="wat-n"></span></div><div class="bar"><i id="wat-b"></i></div><div class="chips"><button data-w="8">+8 oz</button><button data-w="16">+16 oz</button><button data-w="24">+24 oz</button><button data-w="-8">−8 oz</button></div></div>
+<div class="card"><h2>Morning check</h2><form id="mf" class="f"><label>Weight lb<input id="m-w" type="number" inputmode="decimal" step="0.1" min="50" max="700"></label><label>Sleep h<input id="m-s" type="number" inputmode="decimal" step="0.25" min="0" max="24"></label><label>Energy 1–5<input id="m-e" type="number" inputmode="numeric" min="1" max="5"></label><button class="go w">Save check</button></form><p class="dim" id="m-now"></p></div></div></div>
+</div>
+
+<style>
+#body svg{width:100%;max-height:360px}#sug .item{padding:9px 0}#sug b{font-weight:600}
+#sug .item button{color:var(--ink);border:1px solid var(--line);background:#143540;width:auto;padding:6px 12px}
+</style>
+<div id="train" class="g view" hidden>
+<div class="g two"><div class="card" id="body"><h2 id="ready"></h2><svg viewBox="0 0 320 330" role="img" aria-label="Muscle recovery map, front and back"></svg><p class="dim">Coral: trained in the last 2 days. Sand: 2 to 4 days ago. Teal: rested. Grey: nothing logged.</p></div>
+<div class="card"><h2>Log a set</h2><form id="sf" class="f"><label class="w">Exercise<input id="s-ex" list="exl" required autocomplete="off"><datalist id="exl"></datalist></label><label>Weight lb<input id="s-w" type="number" inputmode="decimal" step="any" min="0" required></label><label>Reps<input id="s-r" type="number" inputmode="numeric" min="1" required></label><label class="w row"><input id="s-warm" type="checkbox" style="width:22px;min-height:22px"> Warm-up</label><button class="go w">Add set</button></form><p class="dim" id="s-hint"></p>
+<details><summary>Add cardio</summary><form id="cf" class="f"><label class="w">Type<input id="c-t" value="Treadmill" required></label><label>Minutes<input id="c-m" type="number" inputmode="decimal" min="1" required></label><label>Incline %<input id="c-i" type="number" inputmode="decimal" step="any"></label><label>Speed mph<input id="c-s" type="number" inputmode="decimal" step="any"></label><button class="go w">Add cardio</button></form></details><div id="sets"></div></div></div>
+<div class="card"><h2>Next time you lift</h2><p class="dim">If every top set hit the same reps, add weight. If not, repeat it. While cutting, holding steady is a win.</p><div id="sug"></div></div>
+</div>
+
+<style>
+#wc{width:100%;height:290px;display:block}#wc text{fill:var(--dim);font-size:13px}
+.hb{display:grid;grid-template-columns:92px 1fr 62px;gap:10px;align-items:center;padding:5px 0;font-size:15px}.hb span:last-child{text-align:right}
+</style>
+<div id="trends" class="g view" hidden>
+<div class="card"><h2 id="fh"></h2><div class="chips" id="hor"><button data-h="4">4 weeks</button><button data-h="8">8 weeks</button><button data-h="16">16 weeks</button></div><svg id="wc" role="img" aria-label="Weight history and forecast"></svg><p class="dim" id="fx"></p></div>
+<div class="g two"><div class="card"><h2>Calories by day</h2><p class="dim" id="cx"></p><div id="cals"></div></div>
+<div class="card"><h2>Hard sets, last 7 days</h2><p class="dim">A common muscle-building range is about 10 to 20 per muscle each week. Bars fill at 20. Each lift counts toward its main muscles only.</p><div id="vol"></div></div></div>
+<div class="card"><h2>Estimated one-rep max</h2><p class="dim">From your best set, using the Epley formula. A 4-week projection appears after three sessions of a lift.</p><div id="rm"></div></div>
+</div>
+
+<div id="setup" class="g view" hidden><div class="card"><h2>Targets</h2><form id="tf" class="f"><label>Goal weight lb<input id="t-goal" type="number" inputmode="decimal" step="any" min="80"></label><label>Calories<input id="t-cal" type="number" inputmode="numeric" min="1200" required></label><label>Protein g<input id="t-p" type="number" inputmode="numeric" required></label><label>Carbs g<input id="t-c" type="number" inputmode="numeric" required></label><label>Fat g<input id="t-f" type="number" inputmode="numeric" required></label><label>Water oz<input id="t-water" type="number" inputmode="numeric" required></label><label class="w">Maintenance calories, if you know them<input id="t-maint" type="number" inputmode="numeric" placeholder="Leave blank to estimate"></label><button class="go w">Save targets</button></form></div>
+<div class="card"><h2>Tap buttons</h2><p class="dim">Remove meals you no longer eat.</p><div id="pl"></div></div>
+<div class="card"><h2>GitHub</h2><p class="dim">Your log lives in the private life-projects repo. Disconnecting removes the key and the saved copy from this device only.</p><div class="row"><button id="g-off">Disconnect this device</button></div></div></div>
+</main></div>
+<style>#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:88px;background:var(--ink);color:#0a2028;border-radius:14px;padding:6px 8px 6px 16px;display:flex;gap:10px;align-items:center;width:max-content;max-width:92vw}#toast button{background:#0a2028;color:var(--ink)}</style>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<script src="sync.js"></script>
+<script src="app.js"></script></body></html>
